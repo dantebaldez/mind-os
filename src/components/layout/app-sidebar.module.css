@@ -1,0 +1,465 @@
+.sidebar {
+  display: none;
+  width: 16rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 1.25rem;
+  color: #f5f3fa;
+  background: #13101a;
+  border-right: 1px solid #30283d;
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #7c3aed;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.brandName {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.newNoteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: white;
+  background: #7c3aed;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.newNoteButton:hover {
+  background: #8b5cf6;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.navLink,
+.folderLink,
+.settingsLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.navLink:hover,
+.folderLink:hover,
+.settingsLink:hover {
+  color: white;
+  background: #211c2b;
+}
+
+.navLinkActive {
+  color: white;
+  background: #211c2b;
+}
+
+.foldersSection {
+  margin-top: 2.25rem;
+}
+
+.foldersHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding: 0 0.5rem;
+}
+
+.foldersTitle {
+  margin: 0;
+  color: #81798f;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.addFolderButton {
+  padding: 0;
+  border: 0;
+  color: #81798f;
+  background: transparent;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.addFolderButton:hover {
+  color: white;
+}
+
+.folderList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.folderLink {
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+
+.folderName {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.folderIcon {
+  color: #a78bfa;
+}
+
+.folderCount {
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.accountSection {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #30283d;
+}
+
+.settingsLink {
+  font-size: 0.875rem;
+}
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: #f3d58a;
+  background: #30283d;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.accountInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.accountName,
+.accountPlan {
+  margin: 0;
+}
+
+.accountName {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.accountPlan {
+  margin-top: 0.125rem;
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.signOutButton {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.signOutButton:hover {
+  color: white;
+  background: #211c2b;
+}
+
+.signOutButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}.sidebar {
+  display: none;
+  width: 16rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 1.25rem;
+  color: #f5f3fa;
+  background: #13101a;
+  border-right: 1px solid #30283d;
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #7c3aed;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.brandName {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.newNoteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: white;
+  background: #7c3aed;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.newNoteButton:hover {
+  background: #8b5cf6;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.navLink,
+.folderLink,
+.settingsLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.navLink:hover,
+.folderLink:hover,
+.settingsLink:hover {
+  color: white;
+  background: #211c2b;
+}
+
+.navLinkActive {
+  color: white;
+  background: #211c2b;
+}
+
+.foldersSection {
+  margin-top: 2.25rem;
+}
+
+.foldersHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding: 0 0.5rem;
+}
+
+.foldersTitle {
+  margin: 0;
+  color: #81798f;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.addFolderButton {
+  padding: 0;
+  border: 0;
+  color: #81798f;
+  background: transparent;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.addFolderButton:hover {
+  color: white;
+}
+
+.folderList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.folderLink {
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+
+.folderName {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.folderIcon {
+  color: #a78bfa;
+}
+
+.folderCount {
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.accountSection {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #30283d;
+}
+
+.settingsLink {
+  font-size: 0.875rem;
+}
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: #f3d58a;
+  background: #30283d;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.accountInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.accountName,
+.accountPlan {
+  margin: 0;
+}
+
+.accountName {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.accountPlan {
+  margin-top: 0.125rem;
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.signOutButton {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.signOutButton:hover {
+  color: white;
+  background: #211c2b;
+}
+
+.signOutButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

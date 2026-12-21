@@ -1,0 +1,227 @@
+.actions {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.actionButton {
+  padding: 1.25rem;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  color: #f5f3fa;
+  background: #17141f;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.createNoteButton:hover {
+  border-color: rgb(139 92 246 / 60%);
+  background: #1b1725;
+}
+
+.uploadButton:hover {
+  border-color: rgb(212 169 79 / 60%);
+  background: #1b1725;
+}
+
+.actionButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.actionIcon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  margin-bottom: 1rem;
+  border-radius: 0.75rem;
+}
+
+.noteIcon {
+  color: #a78bfa;
+  background: rgb(139 92 246 / 15%);
+}
+
+.uploadIcon {
+  color: #d4a94f;
+  background: rgb(212 169 79 / 10%);
+}
+
+.spinningIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.actionTitle {
+  display: block;
+  font-weight: 500;
+}
+
+.actionDescription {
+  display: block;
+  margin-top: 0.25rem;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.statusMessage,
+.errorMessage {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.statusMessage {
+  color: #6ee7b7;
+}
+
+.errorMessage {
+  color: #fca5a5;
+}
+
+.modalBackdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 70%);
+}
+
+.modal {
+  width: 100%;
+  max-width: 32rem;
+  padding: 1.5rem;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 45%);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.modalDescription {
+  margin: 0.25rem 0 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.closeButton {
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  color: white;
+  background: #211c2b;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: block;
+}
+
+.labelText {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #d7d2e0;
+  font-size: 0.875rem;
+}
+
+.textInput,
+.select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #30283d;
+  border-radius: 0.75rem;
+  outline: none;
+  color: white;
+  background: #0d0b12;
+  font-size: 0.875rem;
+}
+
+.textInput::placeholder {
+  color: #81798f;
+}
+
+.textInput:focus,
+.select:focus {
+  border-color: #8b5cf6;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.cancelButton,
+.submitButton {
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid #30283d;
+  color: #d7d2e0;
+  background: transparent;
+}
+
+.cancelButton:hover {
+  background: #211c2b;
+}
+
+.submitButton {
+  border: 0;
+  color: white;
+  background: #7c3aed;
+  font-weight: 500;
+}
+
+.submitButton:hover {
+  background: #8b5cf6;
+}

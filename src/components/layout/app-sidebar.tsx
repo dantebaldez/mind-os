@@ -1,11 +1,19 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   FileText,
   Folder,
   LayoutDashboard,
+  LoaderCircle,
+  LogOut,
   Plus,
   Settings,
   Sparkles,
 } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import styles from "./app-sidebar.module.css";
 
 const folders = [
   { name: "Desenvolvimento", count: 12 },
@@ -14,97 +22,105 @@ const folders = [
 ];
 
 export function AppSidebar() {
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+
+    const supabase = createSupabaseBrowserClient();
+    await supabase.auth.signOut();
+
+    router.replace("/login");
+    router.refresh();
+  }
+
   return (
-    <aside className="hidden w-64 shrink-0 border-r border-[#30283D] bg-[#13101A] p-5 md:flex md:flex-col">
-      <a href="/" className="mb-10 flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-violet-600 text-lg font-bold">
-          M
-        </span>
-        <span className="text-lg font-semibold tracking-tight">MindOS</span>
+    <aside className={styles.sidebar}>
+      <a href="/" className={styles.brand}>
+        <span className={styles.brandMark}>M</span>
+        <span className={styles.brandName}>MindOS</span>
       </a>
 
-      <button
-        type="button"
-        className="mb-7 flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-medium transition hover:bg-violet-500"
-      >
+      <button type="button" className={styles.newNoteButton}>
         <Plus size={17} />
         Nova nota
       </button>
 
-      <nav className="space-y-1 text-sm">
-        <a
-          href="/"
-          className="flex items-center gap-3 rounded-lg bg-[#211C2B] px-3 py-2.5 text-white"
-        >
+      <nav className={styles.navigation}>
+        <a href="/" className={`${styles.navLink} ${styles.navLinkActive}`}>
           <LayoutDashboard size={17} />
           Visão geral
         </a>
 
-        <a
-          href="/library"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A9A2B8] transition hover:bg-[#211C2B] hover:text-white"
-        >
+        <a href="/library" className={styles.navLink}>
           <FileText size={17} />
           Minha biblioteca
         </a>
 
-        <a
-          href="#"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A9A2B8] transition hover:bg-[#211C2B] hover:text-white"
-        >
+        <a href="/mind-ai" className={styles.navLink}>
           <Sparkles size={17} />
           Mind AI
         </a>
       </nav>
 
-      <div className="mt-9">
-        <div className="mb-3 flex items-center justify-between px-2">
-          <p className="text-xs font-medium uppercase tracking-wider text-[#81798F]">
-            Pastas
-          </p>
+      <section className={styles.foldersSection}>
+        <div className={styles.foldersHeader}>
+          <p className={styles.foldersTitle}>Pastas</p>
           <button
             type="button"
             aria-label="Adicionar pasta"
-            className="text-lg text-[#81798F] hover:text-white"
+            className={styles.addFolderButton}
           >
             +
           </button>
         </div>
 
-        <div className="space-y-1">
+        <div className={styles.folderList}>
           {folders.map((folder) => (
             <a
               key={folder.name}
               href="/library"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#A9A2B8] transition hover:bg-[#211C2B] hover:text-white"
+              className={styles.folderLink}
             >
-              <span className="flex items-center gap-3">
-                <Folder size={16} className="text-[#A78BFA]" />
+              <span className={styles.folderName}>
+                <Folder size={16} className={styles.folderIcon} />
                 {folder.name}
               </span>
-              <span className="text-xs text-[#81798F]">{folder.count}</span>
+              <span className={styles.folderCount}>{folder.count}</span>
             </a>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="mt-auto border-t border-[#30283D] pt-4">
-        <a
-          href="#"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#A9A2B8] hover:bg-[#211C2B] hover:text-white"
-        >
+      <div className={styles.accountSection}>
+        <a href="#" className={styles.settingsLink}>
           <Settings size={16} />
           Configurações
         </a>
 
-        <div className="mt-3 flex items-center gap-3 px-2 py-2">
-          <div className="grid size-9 place-items-center rounded-full bg-[#30283D] text-sm font-medium text-[#F3D58A]">
-            DB
+        <div className={styles.accountRow}>
+          <div className={styles.avatar}>DB</div>
+
+          <div className={styles.accountInfo}>
+            <p className={styles.accountName}>Minha conta</p>
+            <p className={styles.accountPlan}>Plano gratuito</p>
           </div>
-          <div>
-            <p className="text-sm font-medium">Minha conta</p>
-            <p className="text-xs text-[#81798F]">Plano gratuito</p>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={isSigningOut}
+            aria-label="Sair da conta"
+            title="Sair da conta"
+            className={styles.signOutButton}
+          >
+            {isSigningOut ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              <LogOut size={16} />
+            )}
+          </button>
         </div>
       </div>
     </aside>

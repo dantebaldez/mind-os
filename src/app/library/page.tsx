@@ -1,10 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { FileText, Folder, Search } from "lucide-react";
+import { ExternalLink, FileText, Folder, Search } from "lucide-react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AuthGuard } from "@/components/auth-guard";
+import { DocumentList } from "@/components/document-list";
 import { getNotes, type Note } from "@/lib/notes";
+import { getDocumentUrl, getDocuments } from "@/lib/documents";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import styles from "./library.module.css";
+
+type SearchResult = {
+  id: string;
+  document_id: string;
+  content: string;
+  file_name: string;
+  similarity: number;
+};
 
 export default function LibraryPage() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -12,6 +25,12 @@ export default function LibraryPage() {
   const [selectedFolder, setSelectedFolder] = useState("Todas as pastas");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [semanticQuery, setSemanticQuery] = useState("");
+  const [semanticResults, setSemanticResults] = useState<SearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [semanticError, setSemanticError] = useState("");
+  const [openingSourceId, setOpeningSourceId] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -49,10 +68,15 @@ export default function LibraryPage() {
     const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
 
     return notes.filter((note) => {
-      const matchesSearch = note.title
+      const titleMatches = note.title
         .toLocaleLowerCase("pt-BR")
         .includes(normalizedSearch);
 
+      const contentMatches = (note.content ?? "")
+        .toLocaleLowerCase("pt-BR")
+        .includes(normalizedSearch);
+
+      const matchesSearch = titleMatches || contentMatches;
       const matchesFolder =
         selectedFolder === "Todas as pastas" || note.folder === selectedFolder;
 
@@ -60,105 +84,274 @@ export default function LibraryPage() {
     });
   }, [notes, search, selectedFolder]);
 
+  async function handleSemanticSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const query = semanticQuery.trim();
+
+    if (!query) {
+      setSemanticError("Digite algo para buscar nos PDFs.");
+      setSemanticResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    setSemanticError("");
+    setSemanticResults([]);
+
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const accessToken = data.session?.access_token;
+
+      if (!accessToken) {
+        throw new Error("Entre na sua conta para buscar nos PDFs.");
+      }
+
+      const response = await fetch("/api/search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ query }),
+      });
+
+      const payload = (await response.json()) as {
+        results?: SearchResult[];
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Não foi possível fazer a busca.");
+      }
+
+      setSemanticResults(payload.results ?? []);
+    } catch (caughtError) {
+      setSemanticError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Não foi possível buscar nos PDFs.",
+      );
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
+  async function openSearchResultSource(result: SearchResult) {
+    setOpeningSourceId(result.id);
+    setSemanticError("");
+
+    try {
+      const documents = await getDocuments();
+      const document = documents.find((item) => item.id === result.document_id);
+
+      if (!document) {
+        throw new Error("Não foi possível encontrar o PDF desta fonte.");
+      }
+
+      const url = await getDocumentUrl(document.storage_path);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (caughtError) {
+      setSemanticError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Não foi possível abrir o PDF.",
+      );
+    } finally {
+      setOpeningSourceId(null);
+    }
+  }
+
   return (
-    <main className="flex min-h-screen bg-[#0D0B12] text-[#F5F3FA]">
-      <AppSidebar />
+    <AuthGuard>
+      <main className={styles.page}>
+        <AppSidebar />
 
-      <section className="min-w-0 flex-1">
-        <header className="flex h-16 items-center border-b border-[#30283D] px-5 sm:px-8">
-          <h1 className="text-lg font-semibold">Minha biblioteca</h1>
-        </header>
+        <section className={styles.content}>
+          <header className={styles.header}>
+            <h1 className={styles.pageTitle}>Minha biblioteca</h1>
+          </header>
 
-        <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8 sm:py-12">
-          <p className="mb-8 text-sm text-[#A9A2B8]">
-            Suas notas e aprendizados em um só lugar.
-          </p>
-
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-            <label className="relative min-w-0 flex-1">
-              <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#81798F]"
-              />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar notas pelo título..."
-                className="w-full rounded-xl border border-[#30283D] bg-[#17141F] py-3 pl-10 pr-4 text-sm outline-none placeholder:text-[#81798F] focus:border-violet-500"
-              />
-            </label>
-
-            <select
-              value={selectedFolder}
-              onChange={(event) => setSelectedFolder(event.target.value)}
-              className="rounded-xl border border-[#30283D] bg-[#17141F] px-4 py-3 text-sm outline-none focus:border-violet-500"
-            >
-              {folders.map((folder) => (
-                <option key={folder} value={folder}>
-                  {folder}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {isLoading && (
-            <p className="text-sm text-[#A9A2B8]">Carregando notas...</p>
-          )}
-
-          {!isLoading && error && (
-            <p role="alert" className="text-sm text-red-300">
-              {error}
+          <div className={styles.inner}>
+            <p className={styles.intro}>
+              Suas notas e aprendizados em um só lugar.
             </p>
-          )}
 
-          {!isLoading && !error && filteredNotes.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-[#30283D] bg-[#17141F] px-5 py-12 text-center">
-              <FileText className="mx-auto mb-3 text-[#A78BFA]" size={24} />
-              <h2 className="font-medium">
-                {notes.length === 0
-                  ? "Sua biblioteca está vazia"
-                  : "Nenhuma nota encontrada"}
-              </h2>
-              <p className="mt-2 text-sm text-[#A9A2B8]">
-                {notes.length === 0
-                  ? "Crie uma nota no dashboard para começar."
-                  : "Tente mudar a busca ou selecionar outra pasta."}
+            <div className={styles.noteFilters}>
+              <label className={styles.searchLabel}>
+                <Search size={17} className={styles.searchIcon} />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Buscar nas notas..."
+                  className={styles.searchInput}
+                />
+              </label>
+
+              <select
+                value={selectedFolder}
+                onChange={(event) => setSelectedFolder(event.target.value)}
+                className={styles.folderSelect}
+              >
+                {folders.map((folder) => (
+                  <option key={folder} value={folder}>
+                    {folder}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <section className={styles.pdfSearch}>
+              <h2 className={styles.pdfSearchTitle}>Buscar nos PDFs</h2>
+
+              <p className={styles.pdfSearchDescription}>
+                Pesquise palavras nos textos extraídos dos seus documentos.
               </p>
-            </div>
-          )}
 
-          {!isLoading && !error && filteredNotes.length > 0 && (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredNotes.map((note) => (
-                <Link
-                  key={note.id}
-                  href={`/notes/${note.id}`}
-                  className="rounded-2xl border border-[#30283D] bg-[#17141F] p-5 transition hover:border-violet-500/50"
+              <form
+                onSubmit={handleSemanticSearch}
+                className={styles.pdfSearchForm}
+              >
+                <label className={styles.searchLabel}>
+                  <Search size={17} className={styles.searchIcon} />
+                  <input
+                    value={semanticQuery}
+                    onChange={(event) => setSemanticQuery(event.target.value)}
+                    placeholder="Ex.: ingredientes do bolo de mandioca"
+                    className={`${styles.searchInput} ${styles.pdfSearchInput}`}
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={isSearching}
+                  className={styles.searchButton}
                 >
-                  <div className="mb-5 flex size-10 items-center justify-center rounded-xl bg-violet-500/15 text-[#A78BFA]">
-                    <FileText size={19} />
-                  </div>
+                  {isSearching ? "Buscando..." : "Buscar nos PDFs"}
+                </button>
+              </form>
 
-                  <h2 className="truncate font-medium">{note.title}</h2>
+              {semanticError && (
+                <p role="alert" className={styles.alert}>
+                  {semanticError}
+                </p>
+              )}
 
-                  <p className="mt-2 flex items-center gap-2 text-sm text-[#A9A2B8]">
-                    <Folder size={15} className="text-[#A78BFA]" />
-                    {note.folder}
+              {!isSearching &&
+                !semanticError &&
+                semanticQuery.trim() &&
+                semanticResults.length === 0 && (
+                  <p className={styles.emptySearchMessage}>
+                    Nenhum trecho encontrado. Tente outros termos ou confira se
+                    o PDF foi processado.
                   </p>
+                )}
 
-                  <p className="mt-4 text-xs text-[#81798F]">
-                    Atualizada{" "}
-                    {new Date(note.updated_at).toLocaleString("pt-BR", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
-                  </p>
-                </Link>
-              ))}
+              {semanticResults.length > 0 && (
+                <div className={styles.results}>
+                  {semanticResults.map((result) => (
+                    <article key={result.id} className={styles.resultCard}>
+                      <div className={styles.resultHeader}>
+                        <button
+                          type="button"
+                          onClick={() => void openSearchResultSource(result)}
+                          disabled={openingSourceId === result.id}
+                          aria-label={`Abrir fonte ${result.file_name}`}
+                          className={styles.sourceButton}
+                        >
+                          <span className={styles.sourceName}>
+                            {result.file_name}
+                          </span>
+                          <ExternalLink
+                            size={14}
+                            className={styles.externalIcon}
+                          />
+                        </button>
+
+                        <span className={styles.score}>
+                          Pontuação: {result.similarity.toFixed(2)}
+                        </span>
+                      </div>
+
+                      <p className={styles.resultText}>{result.content}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {isLoading && (
+              <p className={styles.loadingMessage}>Carregando notas...</p>
+            )}
+
+            {!isLoading && error && (
+              <p role="alert" className={styles.alert}>
+                {error}
+              </p>
+            )}
+
+            {!isLoading && !error && filteredNotes.length === 0 && (
+              <div className={styles.emptyState}>
+                <FileText
+                  className={styles.emptyIcon}
+                  size={24}
+                />
+
+                <h2 className={styles.emptyTitle}>
+                  {notes.length === 0
+                    ? "Sua biblioteca está vazia"
+                    : "Nenhuma nota encontrada"}
+                </h2>
+
+                <p className={styles.emptyDescription}>
+                  {notes.length === 0
+                    ? "Crie uma nota no dashboard para começar."
+                    : "Tente mudar a busca ou selecionar outra pasta."}
+                </p>
+              </div>
+            )}
+
+            {!isLoading && !error && filteredNotes.length > 0 && (
+              <div className={styles.notesGrid}>
+                {filteredNotes.map((note) => (
+                  <Link
+                    key={note.id}
+                    href={`/notes/${note.id}`}
+                    className={styles.noteCard}
+                  >
+                    <div className={styles.noteIconBox}>
+                      <FileText size={19} />
+                    </div>
+
+                    <h2 className={styles.noteTitle}>{note.title}</h2>
+
+                    <p className={styles.noteFolder}>
+                      <Folder size={15} className={styles.noteFolderIcon} />
+                      {note.folder}
+                    </p>
+
+                    <p className={styles.noteUpdated}>
+                      Atualizada{" "}
+                      {new Date(note.updated_at).toLocaleString("pt-BR", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.documentList}>
+              <DocumentList />
             </div>
-          )}
-        </div>
-      </section>
-    </main>
+          </div>
+        </section>
+      </main>
+    </AuthGuard>
   );
 }

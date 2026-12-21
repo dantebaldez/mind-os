@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { deleteNote, getNote, updateNote } from "@/lib/notes";
+import { AuthGuard } from "@/components/auth-guard";
 
 function NoteEditorContent() {
   const params = useParams<{ id: string }>();
@@ -273,7 +274,9 @@ export default function NoteEditorPage() {
         </main>
       }
     >
-      <NoteEditorContent />
+      <AuthGuard>
+        <NoteEditorContent />
+      </AuthGuard>
     </Suspense>
   );
 }

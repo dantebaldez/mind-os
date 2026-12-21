@@ -108,3 +108,18 @@ export async function updateNote(id: string, note: NoteUpdate) {
 
   return data as Note;
 }
+
+export async function deleteNote(id: string) {
+  const supabase = createSupabaseBrowserClient();
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) {
+    throw new Error("Entre na sua conta para excluir uma nota.");
+  }
+
+  const { error } = await supabase.from("notes").delete().eq("id", id);
+
+  if (error) throw error;
+}

@@ -8,6 +8,7 @@ import {
   getDocuments,
   type DocumentRecord,
 } from "@/lib/documents";
+import styles from "./document-list.module.css";
 
 export function DocumentList() {
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
@@ -88,59 +89,55 @@ export function DocumentList() {
   }
 
   return (
-    <section className="mt-10">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold">Documentos importados</h2>
-        <p className="mt-1 text-sm text-[#A9A2B8]">
-          PDFs guardados na sua biblioteca.
-        </p>
+    <section className={styles.section}>
+      <div className={styles.heading}>
+        <h2 className={styles.title}>Documentos importados</h2>
+        <p className={styles.description}>PDFs guardados na sua biblioteca.</p>
       </div>
 
       {isLoading && (
-        <p className="text-sm text-[#A9A2B8]">Carregando documentos...</p>
+        <p className={styles.loadingMessage}>Carregando documentos...</p>
       )}
 
       {!isLoading && error && (
-        <p role="alert" className="mb-4 text-sm text-red-300">
+        <p role="alert" className={styles.errorMessage}>
           {error}
         </p>
       )}
 
       {!isLoading && documents.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[#30283D] bg-[#17141F] px-5 py-8 text-center">
-          <FileText className="mx-auto mb-3 text-[#A78BFA]" size={22} />
-          <p className="text-sm text-[#A9A2B8]">
+        <div className={styles.emptyState}>
+          <FileText className={styles.emptyIcon} size={22} />
+          <p className={styles.emptyMessage}>
             Você ainda não importou nenhum PDF.
           </p>
         </div>
       )}
 
       {!isLoading && documents.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-[#30283D] bg-[#17141F]">
+        <div className={styles.list}>
           {documents.map((document, index) => (
             <div
               key={document.id}
-              className={`flex items-center justify-between gap-4 px-4 py-4 sm:px-5 ${
-                index > 0 ? "border-t border-[#30283D]" : ""
+              className={`${styles.documentRow} ${
+                index > 0 ? styles.documentRowSeparated : ""
               }`}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-violet-500/15 text-[#A78BFA]">
+              <div className={styles.documentInfo}>
+                <span className={styles.documentIconBox}>
                   <FileText size={17} />
                 </span>
 
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    {document.file_name}
-                  </p>
-                  <p className="mt-1 text-xs text-[#81798F]">
+                <div className={styles.documentText}>
+                  <p className={styles.fileName}>{document.file_name}</p>
+                  <p className={styles.uploadDate}>
                     Enviado{" "}
                     {new Date(document.created_at).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className={styles.actions}>
                 <button
                   type="button"
                   onClick={() => void openDocument(document)}
@@ -148,14 +145,14 @@ export function DocumentList() {
                     openingId === document.id || deletingId === document.id
                   }
                   aria-label={`Abrir ${document.file_name}`}
-                  className="flex items-center gap-2 rounded-lg border border-[#30283D] px-3 py-2 text-xs text-[#D7D2E0] transition hover:bg-[#211C2B] disabled:opacity-60"
+                  className={styles.openButton}
                 >
                   {openingId === document.id ? (
-                    <LoaderCircle size={15} className="animate-spin" />
+                    <LoaderCircle size={15} className={styles.spinner} />
                   ) : (
                     <ExternalLink size={15} />
                   )}
-                  <span className="hidden sm:inline">Abrir PDF</span>
+                  <span className={styles.openLabel}>Abrir PDF</span>
                 </button>
 
                 <button
@@ -165,10 +162,10 @@ export function DocumentList() {
                     deletingId === document.id || openingId === document.id
                   }
                   aria-label={`Excluir ${document.file_name}`}
-                  className="rounded-lg border border-red-500/30 p-2 text-red-300 transition hover:bg-red-500/10 disabled:opacity-60"
+                  className={styles.deleteButton}
                 >
                   {deletingId === document.id ? (
-                    <LoaderCircle size={15} className="animate-spin" />
+                    <LoaderCircle size={15} className={styles.spinner} />
                   ) : (
                     <Trash2 size={15} />
                   )}

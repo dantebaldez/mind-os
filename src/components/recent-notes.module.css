@@ -1,0 +1,93 @@
+.section {
+  color: #f5f3fa;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.libraryLink {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #a78bfa;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.libraryLink:hover {
+  color: #c4b5fd;
+}
+
+.list {
+  overflow: hidden;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.noteLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.noteLink:hover {
+  background: #211c2b;
+}
+
+.noteLinkSeparated {
+  border-top: 1px solid #30283d;
+}
+
+.noteInfo {
+  min-width: 0;
+}
+
+.noteTitle {
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noteDetails {
+  margin: 0.25rem 0 0;
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.tag {
+  width: fit-content;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid #30283d;
+  border-radius: 999px;
+  color: #a9a2b8;
+  font-size: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .noteLink {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+}

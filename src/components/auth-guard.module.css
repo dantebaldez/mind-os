@@ -1,0 +1,8 @@
+.loadingScreen {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: #a9a2b8;
+  background: #0d0b12;
+  font-size: 0.875rem;
+}

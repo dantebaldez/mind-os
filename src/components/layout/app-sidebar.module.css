@@ -463,3 +463,32 @@
   cursor: wait;
   opacity: 0.6;
 }
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.folderMessage,
+.folderError {
+  margin: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.folderMessage {
+  color: #81798f;
+}
+
+.folderError {
+  color: #fca5a5;
+}
+
+.addFolderButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

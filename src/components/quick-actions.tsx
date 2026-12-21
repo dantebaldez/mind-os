@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, LoaderCircle, Plus, X } from "lucide-react";
 import { uploadPdf } from "@/lib/documents";
+import { getFolders, type FolderRecord } from "@/lib/folders";
 import styles from "./quick-actions.module.css";
 
 export type NewNoteData = {
@@ -19,10 +20,40 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
   const [isNoteFormOpen, setIsNoteFormOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [folder, setFolder] = useState("Sem pasta");
+  const [folders, setFolders] = useState<FolderRecord[]>([]);
+  const [isLoadingFolders, setIsLoadingFolders] = useState(true);
+  const [folderLoadError, setFolderLoadError] = useState("");
   const [formError, setFormError] = useState("");
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadFolders() {
+      try {
+        const savedFolders = await getFolders();
+        if (isMounted) setFolders(savedFolders);
+      } catch (caughtError) {
+        if (isMounted) {
+          setFolderLoadError(
+            caughtError instanceof Error
+              ? caughtError.message
+              : "Não foi possível carregar as pastas.",
+          );
+        }
+      } finally {
+        if (isMounted) setIsLoadingFolders(false);
+      }
+    }
+
+    void loadFolders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   async function handleNoteSubmit(
     event: React.FormEvent<HTMLFormElement>,
@@ -186,14 +217,23 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
                 <select
                   value={folder}
                   onChange={(event) => setFolder(event.target.value)}
+                  disabled={isLoadingFolders}
                   className={styles.select}
                 >
-                  <option>Sem pasta</option>
-                  <option>Desenvolvimento</option>
-                  <option>Estudos</option>
-                  <option>Projetos</option>
+                  <option value="Sem pasta">Sem pasta</option>
+                  {folders.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
                 </select>
               </label>
+
+              {folderLoadError && (
+                <p role="alert" className={styles.errorMessage}>
+                  {folderLoadError}
+                </p>
+              )}
 
               {formError && (
                 <p role="alert" className={styles.errorMessage}>

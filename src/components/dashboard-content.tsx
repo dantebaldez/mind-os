@@ -5,6 +5,7 @@ import { Search, Sparkles } from "lucide-react";
 import { QuickActions, type NewNoteData } from "@/components/quick-actions";
 import { RecentNotes } from "@/components/recent-notes";
 import { createNote, getNotes } from "@/lib/notes";
+import styles from "./dashboard-content.module.css";
 
 type DashboardNote = {
   id: string;
@@ -80,31 +81,25 @@ export function DashboardContent() {
   }
 
   return (
-    <section className="min-w-0 flex-1">
-      <header className="flex h-16 items-center justify-between border-b border-[#30283D] px-5 sm:px-8">
+    <section className={styles.content}>
+      <header className={styles.header}>
         <div>
-          <span className="text-lg font-semibold md:hidden">MindOS</span>
-          <span className="hidden text-sm text-[#81798F] md:inline">
-            Visão geral
-          </span>
+          <span className={styles.mobileBrand}>MindOS</span>
+          <span className={styles.desktopLabel}>Visão geral</span>
         </div>
 
-        <button className="rounded-lg border border-[#30283D] px-3 py-2 text-sm text-[#A9A2B8] transition hover:border-[#7C3AED] hover:text-white">
-          <Search className="mr-2 inline-block" size={16} />
-          <span className="hidden sm:inline">Buscar na biblioteca</span>
-          <span className="sm:hidden">Buscar</span>
+        <button type="button" className={styles.searchButton}>
+          <Search className={styles.searchIcon} size={16} />
+          <span className={styles.searchFullLabel}>Buscar na biblioteca</span>
+          <span className={styles.searchShortLabel}>Buscar</span>
         </button>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8 sm:py-12">
-        <div className="mb-9">
-          <p className="mb-2 text-sm text-[#A9A2B8]">
-            Seu espaço de conhecimento
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Bom dia
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#A9A2B8] sm:text-base">
+      <div className={styles.inner}>
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>Seu espaço de conhecimento</p>
+          <h1 className={styles.title}>Bom dia</h1>
+          <p className={styles.subtitle}>
             Suas ideias, notas e aprendizados conectados em um só lugar.
           </p>
         </div>
@@ -112,25 +107,25 @@ export function DashboardContent() {
         <QuickActions onCreateNote={handleCreateNote} />
 
         {isLoading ? (
-          <p className="mb-6 text-sm text-[#A9A2B8]">Carregando notas...</p>
+          <p className={styles.statusMessage}>Carregando notas...</p>
         ) : loadError ? (
-          <p role="alert" className="mb-6 text-sm text-red-300">
+          <p role="alert" className={styles.errorMessage}>
             {loadError}
           </p>
         ) : notes.length === 0 ? (
-          <p className="mb-6 text-sm text-[#A9A2B8]">
+          <p className={styles.statusMessage}>
             Ainda não há notas salvas. Crie sua primeira nota acima.
           </p>
         ) : (
           <RecentNotes notes={notes} />
         )}
 
-        <section className="mt-8 rounded-2xl border border-[#30283D] bg-[#17141F] p-5 sm:p-6">
-          <div className="mb-3 flex items-center gap-2">
-            <Sparkles size={16} className="text-[#D4A94F]" />
-            <h2 className="text-sm font-semibold">Uma ideia para explorar</h2>
+        <section className={styles.ideaCard}>
+          <div className={styles.ideaHeading}>
+            <Sparkles size={16} className={styles.ideaIcon} />
+            <h2 className={styles.ideaTitle}>Uma ideia para explorar</h2>
           </div>
-          <p className="text-sm leading-6 text-[#A9A2B8]">
+          <p className={styles.ideaText}>
             Quando sua biblioteca crescer, o Mind AI poderá encontrar relações
             entre suas notas e ajudar você a recuperar o que já aprendeu.
           </p>

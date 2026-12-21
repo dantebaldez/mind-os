@@ -1,0 +1,280 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  color: #f5f3fa;
+  background: #0d0b12;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  height: 4rem;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid #30283d;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.chatContainer {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  max-width: 56rem;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.welcomeIcon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  margin-bottom: 1.25rem;
+  border-radius: 1rem;
+  color: #a78bfa;
+  background: rgb(139 92 246 / 15%);
+}
+
+.welcomeTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.welcomeDescription {
+  max-width: 32rem;
+  margin: 0.75rem 0 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.messages {
+  flex: 1;
+  padding-bottom: 2rem;
+}
+
+.message {
+  max-width: 48rem;
+}
+
+.userMessage {
+  max-width: 42rem;
+  margin-left: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgb(124 58 237 / 20%);
+}
+
+.messageText {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  white-space: pre-wrap;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.resultCard {
+  padding: 1rem;
+  border: 1px solid #30283d;
+  border-radius: 0.75rem;
+  background: #17141f;
+}
+
+.resultHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sourceButton {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  color: #c4b5fd;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sourceButton:hover {
+  text-decoration: underline;
+}
+
+.sourceButton:disabled {
+  opacity: 0.6;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sourceIcon {
+  flex-shrink: 0;
+}
+
+.score {
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.resultText {
+  margin: 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.searching {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.spinner {
+  flex-shrink: 0;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  margin: 0 0 0.75rem;
+  color: #fca5a5;
+  font-size: 0.875rem;
+}
+
+.form {
+  flex-shrink: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.inputContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.inputContainer:focus-within {
+  border-color: #8b5cf6;
+}
+
+.questionInput {
+  min-width: 0;
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  outline: none;
+  color: #f5f3fa;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+.questionInput::placeholder {
+  color: #81798f;
+}
+
+.questionInput:disabled {
+  opacity: 0.6;
+}
+
+.sendButton {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 0.75rem;
+  color: white;
+  background: #7c3aed;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.sendButton:hover {
+  background: #8b5cf6;
+}
+
+.sendButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.helperText {
+  margin: 0.5rem 0 0;
+  color: #81798f;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .chatContainer {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}

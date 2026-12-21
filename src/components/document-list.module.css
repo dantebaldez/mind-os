@@ -1,0 +1,186 @@
+.section {
+  margin-top: 2.5rem;
+  color: #f5f3fa;
+}
+
+.heading {
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.description {
+  margin: 0.25rem 0 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.loadingMessage,
+.errorMessage {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.loadingMessage {
+  color: #a9a2b8;
+}
+
+.errorMessage {
+  margin-bottom: 1rem;
+  color: #fca5a5;
+}
+
+.emptyState {
+  padding: 2rem 1.25rem;
+  border: 1px dashed #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: block;
+  margin: 0 auto 0.75rem;
+  color: #a78bfa;
+}
+
+.emptyMessage {
+  margin: 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.list {
+  overflow: hidden;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.documentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.documentRowSeparated {
+  border-top: 1px solid #30283d;
+}
+
+.documentInfo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.documentIconBox {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: #a78bfa;
+  background: rgb(139 92 246 / 15%);
+}
+
+.documentText {
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploadDate {
+  margin: 0.25rem 0 0;
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.openButton,
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.openButton {
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #30283d;
+  border-radius: 0.5rem;
+  color: #d7d2e0;
+  background: transparent;
+  font-size: 0.75rem;
+}
+
+.openButton:hover {
+  background: #211c2b;
+}
+
+.deleteButton {
+  padding: 0.5rem;
+  border: 1px solid rgb(239 68 68 / 30%);
+  border-radius: 0.5rem;
+  color: #fca5a5;
+  background: transparent;
+}
+
+.deleteButton:hover {
+  background: rgb(239 68 68 / 10%);
+}
+
+.openButton:disabled,
+.deleteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.openLabel {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .documentRow {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .openLabel {
+    display: inline;
+  }
+}

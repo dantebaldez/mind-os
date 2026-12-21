@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import styles from "./auth-guard.module.css";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -34,9 +35,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isChecking) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#0D0B12] text-sm text-[#A9A2B8]">
-        Verificando sessão...
-      </main>
+      <main className={styles.loadingScreen}>Verificando sessão...</main>
     );
   }
 

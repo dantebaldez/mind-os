@@ -1,0 +1,255 @@
+.page {
+  min-height: 100vh;
+  color: #f5f3fa;
+  background: #0d0b12;
+}
+
+.header {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  border-bottom: 1px solid #30283d;
+}
+
+.backButton,
+.deleteButton,
+.saveButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.backButton {
+  padding: 0;
+  color: #a9a2b8;
+  background: transparent;
+}
+
+.backButton:hover {
+  color: white;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.deleteButton {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgb(239 68 68 / 30%);
+  border-radius: 0.75rem;
+  color: #fca5a5;
+  background: transparent;
+  transition: background 150ms ease;
+}
+
+.deleteButton:hover {
+  background: rgb(239 68 68 / 10%);
+}
+
+.saveButton {
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  color: white;
+  background: #7c3aed;
+  font-weight: 500;
+  transition: background 150ms ease;
+}
+
+.saveButton:hover {
+  background: #8b5cf6;
+}
+
+.deleteButton:disabled,
+.saveButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.buttonLabel {
+  display: none;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.editorContainer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.loadingMessage,
+.errorMessage {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.loadingMessage {
+  color: #a9a2b8;
+}
+
+.errorMessage {
+  color: #fca5a5;
+}
+
+.titleInput {
+  width: 100%;
+  margin-bottom: 1rem;
+  border: 0;
+  outline: none;
+  color: #f5f3fa;
+  background: transparent;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.titleInput::placeholder {
+  color: #81798f;
+}
+
+.folderSelect {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #30283d;
+  border-radius: 0.5rem;
+  outline: none;
+  color: #a9a2b8;
+  background: #17141f;
+  font-size: 0.875rem;
+}
+
+.folderSelect:focus {
+  border-color: #8b5cf6;
+}
+
+.editorBox {
+  overflow: hidden;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid #30283d;
+}
+
+.toolbarButton {
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  cursor: pointer;
+}
+
+.toolbarButton:hover,
+.toolbarButtonActive {
+  color: white;
+  background: #30283d;
+}
+
+.saveMessage {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 0 0.5rem;
+  color: #6ee7b7;
+  font-size: 0.75rem;
+}
+
+.editorContent {
+  min-height: 400px;
+  padding: 1rem 1.25rem;
+  outline: none;
+  color: #f5f3fa;
+}
+
+.editorContent :global(h1) {
+  margin-bottom: 1rem;
+  font-size: 1.875rem;
+  font-weight: 600;
+}
+
+.editorContent :global(h2) {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.editorContent :global(p),
+.editorContent :global(ul),
+.editorContent :global(ol) {
+  margin-bottom: 1rem;
+}
+
+.editorContent :global(ul),
+.editorContent :global(ol) {
+  padding-left: 1.5rem;
+}
+
+.editorContent :global(ul) {
+  list-style: disc;
+}
+
+.editorContent :global(ol) {
+  list-style: decimal;
+}
+
+.editorContent :global(blockquote) {
+  margin: 1rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid #8b5cf6;
+  color: #a9a2b8;
+}
+
+.editorError {
+  margin-top: 1rem;
+}
+
+.fallback {
+  min-height: 100vh;
+  padding: 2rem;
+  color: #a9a2b8;
+  background: #0d0b12;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .editorContainer {
+    padding: 3rem 2rem;
+  }
+
+  .buttonLabel {
+    display: inline;
+  }
+
+  .titleInput {
+    font-size: 2.25rem;
+  }
+}

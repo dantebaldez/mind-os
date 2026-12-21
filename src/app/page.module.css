@@ -1,0 +1,6 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  color: #f5f3fa;
+  background: #0d0b12;
+}

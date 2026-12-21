@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { deleteNote, getNote, updateNote } from "@/lib/notes";
 import { AuthGuard } from "@/components/auth-guard";
+import styles from "./page.module.css";
 
 function NoteEditorContent() {
   const params = useParams<{ id: string }>();
@@ -37,8 +38,7 @@ function NoteEditorContent() {
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class:
-          "min-h-[400px] px-5 py-4 text-[#F5F3FA] outline-none [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-violet-500 [&_blockquote]:pl-4 [&_blockquote]:text-[#A9A2B8]",
+        class: styles.editorContent,
       },
     },
   });
@@ -123,30 +123,30 @@ function NoteEditorContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0D0B12] text-[#F5F3FA]">
-      <header className="flex h-16 items-center justify-between border-b border-[#30283D] px-4 sm:px-8">
+    <main className={styles.page}>
+      <header className={styles.header}>
         <button
           type="button"
           onClick={() => router.push("/library")}
-          className="flex items-center gap-2 text-sm text-[#A9A2B8] hover:text-white"
+          className={styles.backButton}
         >
           <ArrowLeft size={17} />
           Biblioteca
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className={styles.headerActions}>
           <button
             type="button"
             onClick={handleDelete}
             disabled={isLoading || isDeleting}
-            className="flex items-center gap-2 rounded-xl border border-red-500/30 px-3 py-2.5 text-sm text-red-300 transition hover:bg-red-500/10 disabled:opacity-60"
+            className={styles.deleteButton}
           >
             {isDeleting ? (
-              <LoaderCircle size={16} className="animate-spin" />
+              <LoaderCircle size={16} className={styles.spinner} />
             ) : (
               <Trash2 size={16} />
             )}
-            <span className="hidden sm:inline">
+            <span className={styles.buttonLabel}>
               {isDeleting ? "Excluindo..." : "Excluir"}
             </span>
           </button>
@@ -155,10 +155,10 @@ function NoteEditorContent() {
             type="button"
             onClick={handleSave}
             disabled={isLoading || isSaving || isDeleting || !editor}
-            className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-medium transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className={styles.saveButton}
           >
             {isSaving ? (
-              <LoaderCircle size={16} className="animate-spin" />
+              <LoaderCircle size={16} className={styles.spinner} />
             ) : (
               <Save size={16} />
             )}
@@ -167,11 +167,11 @@ function NoteEditorContent() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+      <div className={styles.editorContainer}>
         {isLoading ? (
-          <p className="text-sm text-[#A9A2B8]">Carregando nota...</p>
+          <p className={styles.loadingMessage}>Carregando nota...</p>
         ) : error ? (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className={styles.errorMessage}>
             {error}
           </p>
         ) : (
@@ -180,7 +180,7 @@ function NoteEditorContent() {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               aria-label="Título da nota"
-              className="mb-4 w-full bg-transparent text-3xl font-semibold tracking-tight outline-none placeholder:text-[#81798F] sm:text-4xl"
+              className={styles.titleInput}
               placeholder="Título da nota"
             />
 
@@ -188,7 +188,7 @@ function NoteEditorContent() {
               value={folder}
               onChange={(event) => setFolder(event.target.value)}
               aria-label="Pasta da nota"
-              className="mb-6 rounded-lg border border-[#30283D] bg-[#17141F] px-3 py-2 text-sm text-[#A9A2B8] outline-none focus:border-violet-500"
+              className={styles.folderSelect}
             >
               <option>Sem pasta</option>
               <option>Desenvolvimento</option>
@@ -196,16 +196,14 @@ function NoteEditorContent() {
               <option>Projetos</option>
             </select>
 
-            <div className="overflow-hidden rounded-2xl border border-[#30283D] bg-[#17141F]">
-              <div className="flex flex-wrap gap-1 border-b border-[#30283D] p-2">
+            <div className={styles.editorBox}>
+              <div className={styles.toolbar}>
                 <button
                   type="button"
                   aria-label="Negrito"
                   onClick={() => editor?.chain().focus().toggleBold().run()}
-                  className={`rounded-lg p-2 hover:bg-[#30283D] ${
-                    editor?.isActive("bold")
-                      ? "bg-[#30283D] text-white"
-                      : "text-[#A9A2B8]"
+                  className={`${styles.toolbarButton} ${
+                    editor?.isActive("bold") ? styles.toolbarButtonActive : ""
                   }`}
                 >
                   <Bold size={17} />
@@ -215,10 +213,10 @@ function NoteEditorContent() {
                   type="button"
                   aria-label="Itálico"
                   onClick={() => editor?.chain().focus().toggleItalic().run()}
-                  className={`rounded-lg p-2 hover:bg-[#30283D] ${
+                  className={`${styles.toolbarButton} ${
                     editor?.isActive("italic")
-                      ? "bg-[#30283D] text-white"
-                      : "text-[#A9A2B8]"
+                      ? styles.toolbarButtonActive
+                      : ""
                   }`}
                 >
                   <Italic size={17} />
@@ -228,7 +226,7 @@ function NoteEditorContent() {
                   type="button"
                   aria-label="Lista com marcadores"
                   onClick={() => editor?.chain().focus().toggleBulletList().run()}
-                  className="rounded-lg p-2 text-[#A9A2B8] hover:bg-[#30283D] hover:text-white"
+                  className={styles.toolbarButton}
                 >
                   <List size={17} />
                 </button>
@@ -239,13 +237,13 @@ function NoteEditorContent() {
                   onClick={() =>
                     editor?.chain().focus().toggleOrderedList().run()
                   }
-                  className="rounded-lg p-2 text-[#A9A2B8] hover:bg-[#30283D] hover:text-white"
+                  className={styles.toolbarButton}
                 >
                   <ListOrdered size={17} />
                 </button>
 
-                <span className="ml-auto flex items-center px-2 text-xs text-emerald-300">
-                  {message && <Check size={14} className="mr-1" />}
+                <span className={styles.saveMessage}>
+                  {message && <Check size={14} />}
                   {message}
                 </span>
               </div>
@@ -254,7 +252,10 @@ function NoteEditorContent() {
             </div>
 
             {error && (
-              <p role="alert" className="mt-4 text-sm text-red-300">
+              <p
+                role="alert"
+                className={`${styles.errorMessage} ${styles.editorError}`}
+              >
                 {error}
               </p>
             )}
@@ -269,9 +270,7 @@ export default function NoteEditorPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#0D0B12] p-8 text-[#A9A2B8]">
-          Carregando editor...
-        </main>
+        <main className={styles.fallback}>Carregando editor...</main>
       }
     >
       <AuthGuard>

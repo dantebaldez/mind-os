@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import {
   ExternalLink,
   LoaderCircle,
-  Search,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -12,6 +11,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AuthGuard } from "@/components/auth-guard";
 import { getDocumentUrl, getDocuments } from "@/lib/documents";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import styles from "./mind-ai.module.css";
 
 type SearchResult = {
   id: string;
@@ -136,26 +136,26 @@ export default function MindAIPage() {
 
   return (
     <AuthGuard>
-      <main className="flex min-h-screen bg-[#0D0B12] text-[#F5F3FA]">
+      <main className={styles.page}>
         <AppSidebar />
 
-        <section className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-16 shrink-0 items-center border-b border-[#30283D] px-5 sm:px-8">
-            <h1 className="text-lg font-semibold">Mind AI</h1>
+        <section className={styles.content}>
+          <header className={styles.header}>
+            <h1 className={styles.title}>Mind AI</h1>
           </header>
 
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-8 sm:px-8">
+          <div className={styles.chatContainer}>
             {messages.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-                <div className="mb-5 grid size-14 place-items-center rounded-2xl bg-violet-500/15 text-[#A78BFA]">
+              <div className={styles.welcome}>
+                <div className={styles.welcomeIcon}>
                   <Sparkles size={25} />
                 </div>
 
-                <h2 className="text-2xl font-semibold">
+                <h2 className={styles.welcomeTitle}>
                   Pergunte à sua biblioteca
                 </h2>
 
-                <p className="mt-3 max-w-lg text-sm leading-6 text-[#A9A2B8]">
+                <p className={styles.welcomeDescription}>
                   Pesquise palavras nos textos extraídos dos seus PDFs e veja os
                   trechos encontrados com suas fontes.
                 </p>
@@ -164,58 +164,53 @@ export default function MindAIPage() {
               <div
                 role="log"
                 aria-live="polite"
-                className="flex-1 space-y-6 pb-8"
+                className={styles.messages}
               >
                 {messages.map((message) => (
                   <article
                     key={message.id}
                     className={
                       message.role === "user"
-                        ? "ml-auto max-w-2xl rounded-2xl bg-violet-600/20 px-4 py-3"
-                        : "max-w-3xl"
+                        ? `${styles.message} ${styles.userMessage}`
+                        : styles.message
                     }
                   >
-                    <p className="whitespace-pre-wrap text-sm leading-6">
-                      {message.text}
-                    </p>
+                    <p className={styles.messageText}>{message.text}</p>
 
                     {message.results && message.results.length > 0 && (
-                      <div className="mt-4 space-y-3">
+                      <div className={styles.results}>
                         {message.results.map((result) => (
-                          <div
-                            key={result.id}
-                            className="rounded-xl border border-[#30283D] bg-[#17141F] p-4"
-                          >
-                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                          <div key={result.id} className={styles.resultCard}>
+                            <div className={styles.resultHeader}>
                               <button
                                 type="button"
                                 onClick={() => void openSource(result)}
                                 disabled={openingSourceId === result.id}
                                 aria-label={`Abrir fonte ${result.file_name}`}
-                                className="flex min-w-0 items-center gap-2 text-left text-sm font-medium text-[#C4B5FD] hover:underline disabled:opacity-60"
+                                className={styles.sourceButton}
                               >
-                                <span className="truncate">
+                                <span className={styles.fileName}>
                                   {result.file_name}
                                 </span>
                                 {openingSourceId === result.id ? (
                                   <LoaderCircle
                                     size={14}
-                                    className="shrink-0 animate-spin"
+                                    className={`${styles.sourceIcon} ${styles.spinner}`}
                                   />
                                 ) : (
                                   <ExternalLink
                                     size={14}
-                                    className="shrink-0"
+                                    className={styles.sourceIcon}
                                   />
                                 )}
                               </button>
 
-                              <span className="text-xs text-[#81798F]">
+                              <span className={styles.score}>
                                 Pontuação: {result.similarity.toFixed(2)}
                               </span>
                             </div>
 
-                            <p className="text-sm leading-6 text-[#A9A2B8]">
+                            <p className={styles.resultText}>
                               {result.content}
                             </p>
                           </div>
@@ -226,8 +221,8 @@ export default function MindAIPage() {
                 ))}
 
                 {isSearching && (
-                  <div className="flex items-center gap-2 text-sm text-[#A9A2B8]">
-                    <LoaderCircle size={16} className="animate-spin" />
+                  <div className={styles.searching}>
+                    <LoaderCircle size={16} className={styles.spinner} />
                     Procurando nos documentos...
                   </div>
                 )}
@@ -235,41 +230,44 @@ export default function MindAIPage() {
             )}
 
             {error && (
-              <p role="alert" className="mb-3 text-sm text-red-300">
+              <p role="alert" className={styles.error}>
                 {error}
               </p>
             )}
 
-            <form onSubmit={handleSubmit} className="shrink-0">
-              <label htmlFor="mind-ai-question" className="sr-only">
+            <form onSubmit={handleSubmit} className={styles.form}>
+              <label
+                htmlFor="mind-ai-question"
+                className={styles.visuallyHidden}
+              >
                 Sua pergunta
               </label>
 
-              <div className="flex items-center gap-3 rounded-2xl border border-[#30283D] bg-[#17141F] p-2 focus-within:border-violet-500">
+              <div className={styles.inputContainer}>
                 <input
                   id="mind-ai-question"
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
                   placeholder="Ex.: quais ingredientes vão no bolo?"
                   disabled={isSearching}
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-[#81798F] disabled:opacity-60"
+                  className={styles.questionInput}
                 />
 
                 <button
                   type="submit"
                   disabled={isSearching || !question.trim()}
                   aria-label="Buscar nos documentos"
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-600 text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={styles.sendButton}
                 >
                   {isSearching ? (
-                    <LoaderCircle size={17} className="animate-spin" />
+                    <LoaderCircle size={17} className={styles.spinner} />
                   ) : (
                     <Send size={17} />
                   )}
                 </button>
               </div>
 
-              <p className="mt-2 text-center text-xs text-[#81798F]">
+              <p className={styles.helperText}>
                 A tela encontra trechos por palavras-chave e mostra suas fontes.
                 Ela não gera respostas automáticas.
               </p>

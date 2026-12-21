@@ -1,0 +1,171 @@
+.content {
+  min-width: 0;
+  flex: 1;
+  color: #f5f3fa;
+}
+
+.header {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid #30283d;
+}
+
+.mobileBrand {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.desktopLabel {
+  display: none;
+  color: #81798f;
+  font-size: 0.875rem;
+}
+
+.searchButton {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #30283d;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.searchButton:hover {
+  border-color: #7c3aed;
+  color: white;
+}
+
+.searchIcon {
+  display: inline-block;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.searchFullLabel {
+  display: none;
+}
+
+.inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem;
+}
+
+.intro {
+  margin-bottom: 2.25rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  max-width: 36rem;
+  margin: 0.75rem 0 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.statusMessage {
+  margin: 0 0 1.5rem;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+.errorMessage {
+  margin: 0 0 1.5rem;
+  color: #fca5a5;
+  font-size: 0.875rem;
+}
+
+.ideaCard {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.ideaHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ideaIcon {
+  color: #d4a94f;
+}
+
+.ideaTitle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ideaText {
+  margin: 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .searchFullLabel {
+    display: inline;
+  }
+
+  .searchShortLabel {
+    display: none;
+  }
+
+  .inner {
+    padding: 3rem 2rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .ideaCard {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .desktopLabel {
+    display: inline;
+  }
+
+  .mobileBrand {
+    display: none;
+  }
+}

@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { deleteNote, getNote, updateNote } from "@/lib/notes";
+import { getFolders, type FolderRecord } from "@/lib/folders";
 import { AuthGuard } from "@/components/auth-guard";
 import styles from "./page.module.css";
 
@@ -26,6 +27,8 @@ function NoteEditorContent() {
 
   const [title, setTitle] = useState("");
   const [folder, setFolder] = useState("Sem pasta");
+  const [availableFolders, setAvailableFolders] = useState<FolderRecord[]>([]);
+  const [folderLoadError, setFolderLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -42,6 +45,31 @@ function NoteEditorContent() {
       },
     },
   });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadFolders() {
+      try {
+        const savedFolders = await getFolders();
+        if (isMounted) setAvailableFolders(savedFolders);
+      } catch (caughtError) {
+        if (isMounted) {
+          setFolderLoadError(
+            caughtError instanceof Error
+              ? caughtError.message
+              : "Não foi possível carregar as pastas.",
+          );
+        }
+      }
+    }
+
+    void loadFolders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -87,6 +115,7 @@ function NoteEditorContent() {
         folder,
         content: editor.getHTML(),
       });
+      window.dispatchEvent(new Event("mindos:notes-changed"));
       setMessage("Nota salva.");
     } catch (caughtError) {
       setError(
@@ -190,11 +219,25 @@ function NoteEditorContent() {
               aria-label="Pasta da nota"
               className={styles.folderSelect}
             >
-              <option>Sem pasta</option>
-              <option>Desenvolvimento</option>
-              <option>Estudos</option>
-              <option>Projetos</option>
+              <option value="Sem pasta">Sem pasta</option>
+
+              {folder !== "Sem pasta" &&
+                !availableFolders.some((item) => item.name === folder) && (
+                  <option value={folder}>{folder}</option>
+                )}
+
+              {availableFolders.map((item) => (
+                <option key={item.id} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
             </select>
+
+            {folderLoadError && (
+              <p role="alert" className={styles.errorMessage}>
+                {folderLoadError}
+              </p>
+            )}
 
             <div className={styles.editorBox}>
               <div className={styles.toolbar}>
@@ -225,7 +268,9 @@ function NoteEditorContent() {
                 <button
                   type="button"
                   aria-label="Lista com marcadores"
-                  onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                  onClick={() =>
+                    editor?.chain().focus().toggleBulletList().run()
+                  }
                   className={styles.toolbarButton}
                 >
                   <List size={17} />
@@ -269,9 +314,7 @@ function NoteEditorContent() {
 export default function NoteEditorPage() {
   return (
     <Suspense
-      fallback={
-        <main className={styles.fallback}>Carregando editor...</main>
-      }
+      fallback={<main className={styles.fallback}>Carregando editor...</main>}
     >
       <AuthGuard>
         <NoteEditorContent />

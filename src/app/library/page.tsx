@@ -31,6 +31,16 @@ export default function LibraryPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [semanticError, setSemanticError] = useState("");
   const [openingSourceId, setOpeningSourceId] = useState<string | null>(null);
+	
+	useEffect(() => {
+  const folderFromUrl = new URLSearchParams(window.location.search).get(
+    "folder",
+  );
+
+  if (folderFromUrl) {
+    setSelectedFolder(folderFromUrl);
+  }
+}, []);
 
   useEffect(() => {
     let isMounted = true;

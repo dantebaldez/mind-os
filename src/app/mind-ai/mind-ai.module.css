@@ -270,11 +270,35 @@
 @media (min-width: 640px) {
   .header {
     padding-right: 2rem;
-    padding-left: 2rem;
+    /* padding-left: 2rem; */
+		padding-left: 4.5rem;
   }
 
   .chatContainer {
     padding-right: 2rem;
     padding-left: 2rem;
   }
+}
+
+.answerCard {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #44345f;
+  border-radius: 0.75rem;
+  background: #211832;
+}
+
+.answerTitle {
+  margin: 0 0 0.5rem;
+  color: #c4b5fd;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.answerText {
+  margin: 0;
+  color: #f5f3fa;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  white-space: pre-wrap;
 }

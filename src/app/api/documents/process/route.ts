@@ -61,11 +61,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Sessão inválida." }, { status: 401 });
   }
 
-  let documentId: string;
+  let documentId = "";
+  let ocrText = "";
 
   try {
-    const body = (await request.json()) as { documentId?: string };
+    const body = (await request.json()) as {
+      documentId?: string;
+      ocrText?: string;
+    };
+
     documentId = body.documentId ?? "";
+    ocrText = body.ocrText?.trim() ?? "";
 
     if (!documentId) {
       return NextResponse.json(
@@ -94,26 +100,29 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: file, error: downloadError } = await supabase.storage
-    .from("documents")
-    .download(document.storage_path);
-
-  if (downloadError || !file) {
-    return NextResponse.json(
-      { error: "Não foi possível baixar o PDF para processamento." },
-      { status: 500 },
-    );
-  }
-
+  let text = ocrText;
   let pdf: Awaited<ReturnType<typeof getDocumentProxy>> | undefined;
 
   try {
-    pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+    if (!text) {
+      const { data: file, error: downloadError } = await supabase.storage
+        .from("documents")
+        .download(document.storage_path);
 
-    const result = await extractText(pdf, { mergePages: true });
-    const text = Array.isArray(result.text)
-      ? result.text.join("\n")
-      : result.text;
+      if (downloadError || !file) {
+        return NextResponse.json(
+          { error: "Não foi possível baixar o PDF para processamento." },
+          { status: 500 },
+        );
+      }
+
+      pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+
+      const result = await extractText(pdf, { mergePages: true });
+      text = Array.isArray(result.text)
+        ? result.text.join("\n")
+        : result.text;
+    }
 
     const chunks = splitIntoChunks(text);
 

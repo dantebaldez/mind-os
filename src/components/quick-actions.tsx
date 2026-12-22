@@ -25,6 +25,7 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
   const [folderLoadError, setFolderLoadError] = useState("");
   const [formError, setFormError] = useState("");
   const [uploadMessage, setUploadMessage] = useState("");
+  const [uploadProgress, setUploadProgress] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
@@ -48,10 +49,37 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
       }
     }
 
+    function handleFoldersChanged() {
+      setIsLoadingFolders(true);
+      setFolderLoadError("");
+      void loadFolders();
+    }
+
+    function handleOpenNoteForm() {
+      setFormError("");
+      setIsNoteFormOpen(true);
+    }
+
     void loadFolders();
+
+    window.addEventListener("mindos:folders-changed", handleFoldersChanged);
+    window.addEventListener("mindos:open-note-form", handleOpenNoteForm);
+
+    if (sessionStorage.getItem("mindos:open-note-form") === "true") {
+      sessionStorage.removeItem("mindos:open-note-form");
+      handleOpenNoteForm();
+    }
 
     return () => {
       isMounted = false;
+      window.removeEventListener(
+        "mindos:folders-changed",
+        handleFoldersChanged,
+      );
+      window.removeEventListener(
+        "mindos:open-note-form",
+        handleOpenNoteForm,
+      );
     };
   }, []);
 
@@ -88,11 +116,12 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
 
     setUploadMessage("");
     setUploadError("");
+    setUploadProgress("Preparando envio...");
     setIsUploading(true);
 
     try {
-      await uploadPdf(file);
-      setUploadMessage(`PDF enviado: ${file.name}`);
+      await uploadPdf(file, setUploadProgress);
+      setUploadMessage(`PDF enviado e processado: ${file.name}`);
     } catch (caughtError) {
       setUploadError(
         caughtError instanceof Error
@@ -101,6 +130,7 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
       );
     } finally {
       setIsUploading(false);
+      setUploadProgress("");
     }
   }
 
@@ -140,9 +170,13 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
             )}
           </span>
           <span className={styles.actionTitle}>
-            {isUploading ? "Enviando PDF..." : "Importar documento"}
+            {isUploading ? uploadProgress || "Importando PDF..." : "Importar documento"}
           </span>
-          <span className={styles.actionDescription}>PDF de até 20 MB.</span>
+          <span className={styles.actionDescription}>
+            {isUploading
+              ? "O processamento pode levar alguns minutos."
+              : "PDF de até 20 MB."}
+          </span>
         </button>
 
         <input
@@ -153,6 +187,12 @@ export function QuickActions({ onCreateNote }: QuickActionsProps) {
           className={styles.hiddenInput}
         />
       </div>
+
+      {isUploading && (
+        <p role="status" className={styles.progressMessage}>
+          {uploadProgress}
+        </p>
+      )}
 
       {uploadMessage && (
         <p role="status" className={styles.statusMessage}>

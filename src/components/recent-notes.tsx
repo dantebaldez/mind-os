@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { NewNoteData } from "@/components/quick-actions";
 import styles from "./recent-notes.module.css";
 
 type Note = NewNoteData & {
+  id: string;
   updated: string;
   tag: string;
 };
@@ -17,19 +19,19 @@ export function RecentNotes({ notes }: RecentNotesProps) {
       <div className={styles.heading}>
         <h2 className={styles.title}>Notas recentes</h2>
 
-        <a href="#" className={styles.libraryLink}>
+        <Link href="/library" className={styles.libraryLink}>
           Ver biblioteca
           <ChevronRight size={15} />
-        </a>
+        </Link>
       </div>
 
       <div className={styles.list}>
-        {notes.map((note, index) => (
-          <a
-            key={`${note.title}-${index}`}
-            href="#"
+        {notes.map((note) => (
+          <Link
+            key={note.id}
+            href={`/notes/${note.id}`}
             className={`${styles.noteLink} ${
-              index > 0 ? styles.noteLinkSeparated : ""
+              note !== notes[0] ? styles.noteLinkSeparated : ""
             }`}
           >
             <div className={styles.noteInfo}>
@@ -40,7 +42,7 @@ export function RecentNotes({ notes }: RecentNotesProps) {
             </div>
 
             <span className={styles.tag}>{note.tag}</span>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

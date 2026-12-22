@@ -6,6 +6,7 @@ import { QuickActions, type NewNoteData } from "@/components/quick-actions";
 import { RecentNotes } from "@/components/recent-notes";
 import { createNote, getNotes } from "@/lib/notes";
 import styles from "./dashboard-content.module.css";
+import Link from "next/link";
 
 type DashboardNote = {
   id: string;
@@ -67,7 +68,8 @@ export function DashboardContent() {
 
   async function handleCreateNote(note: NewNoteData) {
     const savedNote = await createNote(note);
-
+		window.dispatchEvent(new Event("mindos:notes-changed"));
+		
     setNotes((currentNotes) => [
       {
         id: savedNote.id,
@@ -88,11 +90,11 @@ export function DashboardContent() {
           <span className={styles.desktopLabel}>Visão geral</span>
         </div>
 
-        <button type="button" className={styles.searchButton}>
-          <Search className={styles.searchIcon} size={16} />
-          <span className={styles.searchFullLabel}>Buscar na biblioteca</span>
-          <span className={styles.searchShortLabel}>Buscar</span>
-        </button>
+        <Link href="/library" className={styles.searchButton}>
+					<Search className={styles.searchIcon} size={16} />
+					<span className={styles.searchFullLabel}>Buscar na biblioteca</span>
+					<span className={styles.searchShortLabel}>Buscar</span>
+				</Link>
       </header>
 
       <div className={styles.inner}>

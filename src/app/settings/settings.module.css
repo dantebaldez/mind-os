@@ -1,0 +1,176 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  color: #f5f3fa;
+  background: #0d0b12;
+}
+
+.content {
+  min-width: 0;
+  flex: 1;
+}
+
+.header {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  padding: 0 1.25rem 0 4.5rem;
+  border-bottom: 1px solid #30283d;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.intro {
+  margin-bottom: 1.5rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.description {
+  margin: 0.5rem 0 0;
+  color: #a9a2b8;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.card {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid #30283d;
+  border-radius: 1rem;
+  background: #17141f;
+}
+
+.cardTitle {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.accountLabel {
+  margin: 0 0 0.25rem;
+  color: #81798f;
+  font-size: 0.75rem;
+}
+
+.accountEmail {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: block;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #d7d2e0;
+  font-size: 0.875rem;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #30283d;
+  border-radius: 0.75rem;
+  outline: none;
+  color: white;
+  background: #0d0b12;
+  font-size: 0.875rem;
+}
+
+.input:focus {
+  border-color: #8b5cf6;
+}
+
+.button {
+  align-self: flex-start;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: white;
+  background: #7c3aed;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.button:hover {
+  background: #8b5cf6;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.message,
+.error {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.message {
+  border: 1px solid rgb(16 185 129 / 30%);
+  color: #6ee7b7;
+  background: rgb(16 185 129 / 10%);
+}
+
+.error {
+  border: 1px solid rgb(239 68 68 / 30%);
+  color: #fca5a5;
+  background: rgb(239 68 68 / 10%);
+}
+
+.loading {
+  color: #a9a2b8;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding-right: 2rem;
+  }
+
+  .inner {
+    padding: 2.5rem 2rem;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding-left: 2rem;
+  }
+}

@@ -25,8 +25,198 @@ type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  answer?: string;
   results?: SearchResult[];
 };
+
+const stopWords = new Set([
+  "a",
+  "ao",
+  "aos",
+  "as",
+  "com",
+  "da",
+  "das",
+  "de",
+  "do",
+  "dos",
+  "e",
+  "em",
+  "na",
+  "nas",
+  "no",
+  "nos",
+  "o",
+  "os",
+  "para",
+  "pela",
+  "pelas",
+  "pelo",
+  "pelos",
+  "por",
+  "pra",
+  "que",
+  "qual",
+  "quais",
+  "se",
+  "um",
+  "uma",
+  "uns",
+  "umas",
+]);
+
+const programmingLanguages = [
+  "JavaScript",
+  "TypeScript",
+  "Python",
+  "Java",
+  "C#",
+  "C++",
+  "PHP",
+  "Ruby",
+  "Go",
+  "Rust",
+];
+
+const frontEndTechnologies = [
+  "React.js",
+  "Next.js",
+  "HTML5",
+  "CSS3",
+  "Styled Components",
+  "Bulma",
+  "Tailwind CSS",
+];
+
+function normalizeText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR");
+}
+
+function textMentionsTerm(text: string, term: string) {
+  const normalizedText = normalizeText(text);
+  const normalizedTerm = normalizeText(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  return new RegExp(
+    `(^|[^a-z0-9])${normalizedTerm}($|[^a-z0-9])`,
+    "i",
+  ).test(normalizedText);
+}
+
+function createTechnologyAnswer(results: SearchResult[]) {
+  const sourceText = results.map((result) => result.content).join(" ");
+
+  const mentionedLanguages = programmingLanguages.filter((language) =>
+    textMentionsTerm(sourceText, language),
+  );
+
+  const mentionedTechnologies = frontEndTechnologies.filter((technology) =>
+    textMentionsTerm(sourceText, technology),
+  );
+
+  if (mentionedLanguages.length === 0 && mentionedTechnologies.length === 0) {
+    return "Não encontrei linguagens ou tecnologias listadas explicitamente nos trechos localizados.";
+  }
+
+  const sentences: string[] = [];
+
+  if (mentionedLanguages.length > 0) {
+    sentences.push(
+      `Como linguagem${mentionedLanguages.length > 1 ? "s" : ""} de programação, o currículo menciona ${mentionedLanguages.join(", ")}.`,
+    );
+  } else {
+    sentences.push(
+      "Não encontrei uma linguagem de programação citada explicitamente nos trechos localizados.",
+    );
+  }
+
+  if (mentionedTechnologies.length > 0) {
+    sentences.push(
+      `Também aparecem tecnologias de front-end como ${mentionedTechnologies.join(", ")}.`,
+    );
+  }
+
+  return sentences.join(" ");
+}
+
+function createLocalAnswer(query: string, results: SearchResult[]) {
+  if (results.length === 0) return "";
+
+  const normalizedQuery = normalizeText(query);
+  const isIngredientQuestion = /\bingredientes?\b/.test(normalizedQuery);
+  const isTechnologyQuestion =
+    /\b(linguagem|linguagens|programacao|tecnologia|tecnologias|conhecimento|habilidades|competencias|skills)\b/.test(
+      normalizedQuery,
+    );
+
+  if (isIngredientQuestion) {
+    for (const result of results) {
+      const ingredientSection = result.content.match(
+        /\bingredientes?\b([\s\S]*?)(?=\bmodo de preparo\b|\bpreparo\b|$)/i,
+      )?.[1];
+
+      const cleanedSection = ingredientSection
+        ?.replace(/\s+/g, " ")
+        .replace(/^[\s:•·-]+/, "")
+        .trim();
+
+      if (cleanedSection && cleanedSection.length > 20) {
+        return `Ingredientes encontrados no PDF: ${cleanedSection.slice(0, 1000)}`;
+      }
+    }
+  }
+
+  if (isTechnologyQuestion) {
+    return createTechnologyAnswer(results);
+  }
+
+  const queryTerms = [
+    ...new Set(
+      normalizedQuery
+        .match(/[a-z0-9]+/g)
+        ?.filter((term) => term.length > 2 && !stopWords.has(term)) ?? [],
+    ),
+  ];
+
+  const candidates = results.flatMap((result, resultIndex) => {
+    const fragments = result.content
+      .replace(/\s*•\s*/g, "\n")
+      .replace(/([.!?])\s+/g, "$1\n")
+      .split(/\n+/)
+      .map((fragment) => fragment.trim())
+      .filter((fragment) => fragment.length >= 25);
+
+    return fragments.map((text, fragmentIndex) => {
+      const words = new Set(normalizeText(text).match(/[a-z0-9]+/g) ?? []);
+      const score = queryTerms.reduce(
+        (total, term) => total + (words.has(term) ? 1 : 0),
+        0,
+      );
+
+      return { text, score, resultIndex, fragmentIndex };
+    });
+  });
+
+  const relevantFragments = candidates
+    .filter((candidate) => candidate.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.resultIndex - b.resultIndex ||
+        a.fragmentIndex - b.fragmentIndex,
+    )
+    .slice(0, 2)
+    .map((candidate) => candidate.text);
+
+  if (relevantFragments.length > 0) {
+    const conciseAnswer = relevantFragments.join(" ").slice(0, 500);
+    return `Síntese dos trechos encontrados: ${conciseAnswer}`;
+  }
+
+  return `Encontrei informações relacionadas, mas não consegui montar uma síntese para essa pergunta. Confira os trechos nas fontes abaixo.`;
+}
 
 function createMessageId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -94,6 +284,7 @@ export default function MindAIPage() {
           results.length > 0
             ? `Encontrei ${results.length} trecho(s) relacionado(s) nos seus PDFs:`
             : "Não encontrei trechos correspondentes nos PDFs. Tente outras palavras.",
+        answer: createLocalAnswer(query, results),
         results,
       };
 
@@ -156,16 +347,12 @@ export default function MindAIPage() {
                 </h2>
 
                 <p className={styles.welcomeDescription}>
-                  Pesquise palavras nos textos extraídos dos seus PDFs e veja os
-                  trechos encontrados com suas fontes.
+                  Faça perguntas sobre seus documentos. O Mind AI organiza os
+                  fatos encontrados e mostra as fontes usadas.
                 </p>
               </div>
             ) : (
-              <div
-                role="log"
-                aria-live="polite"
-                className={styles.messages}
-              >
+              <div role="log" aria-live="polite" className={styles.messages}>
                 {messages.map((message) => (
                   <article
                     key={message.id}
@@ -176,6 +363,15 @@ export default function MindAIPage() {
                     }
                   >
                     <p className={styles.messageText}>{message.text}</p>
+
+                    {message.answer && (
+                      <section className={styles.answerCard}>
+                        <h3 className={styles.answerTitle}>
+                          Síntese baseada nas fontes
+                        </h3>
+                        <p className={styles.answerText}>{message.answer}</p>
+                      </section>
+                    )}
 
                     {message.results && message.results.length > 0 && (
                       <div className={styles.results}>
@@ -268,8 +464,8 @@ export default function MindAIPage() {
               </div>
 
               <p className={styles.helperText}>
-                A tela encontra trechos por palavras-chave e mostra suas fontes.
-                Ela não gera respostas automáticas.
+                As sínteses são organizadas localmente a partir dos documentos
+                encontrados. Não é usada uma API de IA.
               </p>
             </form>
           </div>

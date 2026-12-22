@@ -492,3 +492,159 @@
   cursor: wait;
   opacity: 0.6;
 }
+
+.folderRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.5rem;
+}
+
+.folderRow:hover {
+  background: #211c2b;
+}
+
+.folderLink {
+  min-width: 0;
+  flex: 1;
+}
+
+.renameFolderButton {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #81798f;
+  background: transparent;
+  cursor: pointer;
+}
+
+.renameFolderButton:hover {
+  color: white;
+  background: #30283d;
+}
+
+.renameFolderButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.deleteFolderButton {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #81798f;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.deleteFolderButton:hover {
+  color: #fca5a5;
+  background: rgb(239 68 68 / 10%);
+}
+
+.deleteFolderButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.sidebar {
+  display: none;
+  width: 16rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 1.25rem;
+  color: #f5f3fa;
+  background: #13101a;
+  border-right: 1px solid #30283d;
+}
+
+.sidebarOpen {
+  position: fixed;
+  z-index: 60;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: min(18rem, 85vw);
+  height: 100vh;
+  overflow-y: auto;
+  box-shadow: 0 0 40px rgb(0 0 0 / 45%);
+}
+
+.mobileMenuButton {
+  position: fixed;
+  z-index: 45;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid #30283d;
+  border-radius: 0.75rem;
+  color: #f5f3fa;
+  background: #17141f;
+  cursor: pointer;
+}
+
+.mobileBackdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  border: 0;
+  background: rgb(0 0 0 / 65%);
+  cursor: pointer;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+}
+
+.brand {
+  margin-bottom: 0;
+}
+
+.mobileCloseButton {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #a9a2b8;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mobileCloseButton:hover {
+  color: white;
+  background: #211c2b;
+}
+
+@media (min-width: 768px) {
+  .sidebar,
+  .sidebarOpen {
+    position: relative;
+    inset: auto;
+    display: flex;
+    width: 16rem;
+    height: auto;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .mobileMenuButton,
+  .mobileBackdrop,
+  .mobileCloseButton {
+    display: none;
+  }
+}

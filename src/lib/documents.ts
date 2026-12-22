@@ -1,3 +1,4 @@
+import { extractTextFromScannedPdf } from "@/lib/ocr-pdf";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type DocumentRecord = {
@@ -11,7 +12,77 @@ export type DocumentRecord = {
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const DOCUMENT_FIELDS = "id, file_name, storage_path, mime_type, created_at";
 
-export async function uploadPdf(file: File) {
+type ProcessResult = {
+  error?: string;
+  chunks?: number;
+};
+
+type UploadProgressCallback = (message: string) => void;
+type SupabaseBrowserClient = ReturnType<typeof createSupabaseBrowserClient>;
+
+async function processDocument(
+  documentId: string,
+  accessToken: string,
+  ocrText?: string,
+) {
+  const response = await fetch("/api/documents/process", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ documentId, ocrText }),
+  });
+
+  const result = (await response.json()) as ProcessResult;
+  return { response, result };
+}
+
+async function cleanupFailedUpload(
+  supabase: SupabaseBrowserClient,
+  userId: string,
+  documentId: string,
+  storagePath: string,
+): Promise<string | null> {
+  try {
+    const { error: chunksError } = await supabase
+      .from("document_chunks")
+      .delete()
+      .eq("document_id", documentId)
+      .eq("user_id", userId);
+
+    if (chunksError) {
+      return "O PDF continua salvo na biblioteca porque não foi possível limpar os trechos.";
+    }
+
+    const { error: storageError } = await supabase.storage
+      .from("documents")
+      .remove([storagePath]);
+
+    if (storageError) {
+      return "O PDF continua salvo na biblioteca porque não foi possível remover o arquivo.";
+    }
+
+    const { error: documentError } = await supabase
+      .from("documents")
+      .delete()
+      .eq("id", documentId)
+      .eq("user_id", userId);
+
+    if (documentError) {
+      return "O arquivo foi removido, mas o registro do PDF não pôde ser limpo. Atualize a biblioteca.";
+    }
+
+    return null;
+  } catch {
+    return "A limpeza automática falhou. Confira a biblioteca antes de tentar enviar o PDF novamente.";
+  }
+}
+
+export async function uploadPdf(
+  file: File,
+  onProgress?: UploadProgressCallback,
+) {
   if (file.type !== "application/pdf") {
     throw new Error("Selecione um arquivo PDF.");
   }
@@ -31,7 +102,9 @@ export async function uploadPdf(file: File) {
     throw new Error("Entre na sua conta para enviar um documento.");
   }
 
-  const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  onProgress?.("Enviando PDF...");
+
+  const safeFileName = file.name.replace(/[^a-zA-Z0-9.\_-]/g, "_");
   const storagePath = `${user.id}/${crypto.randomUUID()}-${safeFileName}`;
 
   const { error: storageError } = await supabase.storage
@@ -55,44 +128,95 @@ export async function uploadPdf(file: File) {
     .single();
 
   if (databaseError) {
-    await supabase.storage.from("documents").remove([storagePath]);
+    const { error: storageCleanupError } = await supabase.storage
+      .from("documents")
+      .remove([storagePath]);
+
+    if (storageCleanupError) {
+      throw new Error(
+        `${databaseError.message} O arquivo enviado também não pôde ser removido do armazenamento.`,
+      );
+    }
+
     throw databaseError;
   }
 
-  const {
-    data: { session },
-    error: sessionError,
-  } = await supabase.auth.getSession();
+  try {
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
-  if (sessionError) throw sessionError;
-  if (!session) throw new Error("Sua sessão expirou. Entre novamente.");
+    if (sessionError) throw sessionError;
+    if (!session) throw new Error("Sua sessão expirou. Entre novamente.");
 
-  const response = await fetch("/api/documents/process", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ documentId: document.id }),
-  });
+    onProgress?.("Extraindo texto do PDF...");
 
-  const result = (await response.json()) as {
-    error?: string;
-    chunks?: number;
-  };
+    let { response, result } = await processDocument(
+      document.id,
+      session.access_token,
+    );
 
-  if (!response.ok) {
+    if (!response.ok && response.status === 422) {
+      onProgress?.("Preparando OCR em português...");
+
+      const ocrText = await extractTextFromScannedPdf(
+        file,
+        (completedPages, totalPages) => {
+          onProgress?.(
+            `Lendo páginas do PDF: ${completedPages} de ${totalPages}...`,
+          );
+        },
+      );
+
+      if (!ocrText) {
+        throw new Error(
+          "Não foi possível reconhecer texto neste PDF. Confira se as páginas estão legíveis.",
+        );
+      }
+
+      onProgress?.("Salvando texto extraído...");
+
+      ({ response, result } = await processDocument(
+        document.id,
+        session.access_token,
+        ocrText,
+      ));
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `O processamento falhou: ${result.error ?? "erro desconhecido"}`,
+      );
+    }
+
+    return {
+      ...(document as DocumentRecord),
+      chunks: result.chunks ?? 0,
+    };
+  } catch (caughtError) {
+    onProgress?.("Limpando o PDF que falhou...");
+
+    const originalMessage =
+      caughtError instanceof Error
+        ? caughtError.message
+        : "Não foi possível processar o PDF.";
+
+    const cleanupMessage = await cleanupFailedUpload(
+      supabase,
+      user.id,
+      document.id,
+      storagePath,
+    );
+
+    if (cleanupMessage) {
+      throw new Error(`${originalMessage} ${cleanupMessage}`);
+    }
+
     throw new Error(
-      `O PDF foi enviado, mas não foi processado: ${
-        result.error ?? "erro desconhecido"
-      }`,
+      `${originalMessage} O PDF que falhou e seus dados foram removidos.`,
     );
   }
-
-  return {
-    ...(document as DocumentRecord),
-    chunks: result.chunks ?? 0,
-  };
 }
 
 export async function getDocuments() {
@@ -128,6 +252,7 @@ export async function getDocumentUrl(storagePath: string) {
 
   return data.signedUrl;
 }
+
 export async function deleteDocument(documentId: string) {
   const supabase = createSupabaseBrowserClient();
 
@@ -149,6 +274,14 @@ export async function deleteDocument(documentId: string) {
     .single();
 
   if (lookupError) throw lookupError;
+
+  const { error: chunksError } = await supabase
+    .from("document_chunks")
+    .delete()
+    .eq("document_id", documentId)
+    .eq("user_id", user.id);
+
+  if (chunksError) throw chunksError;
 
   const { error: storageError } = await supabase.storage
     .from("documents")

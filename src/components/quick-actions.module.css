@@ -84,6 +84,7 @@
 }
 
 .statusMessage,
+.progressMessage,
 .errorMessage {
   margin: 0 0 1rem;
   font-size: 0.875rem;
@@ -91,6 +92,10 @@
 
 .statusMessage {
   color: #6ee7b7;
+}
+
+.progressMessage {
+  color: #c4b5fd;
 }
 
 .errorMessage {
